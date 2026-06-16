@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://www.google.com; connect-src 'none';">
+  <title>PGR Photographer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            copper: { light: '#D4943A', DEFAULT: '#C4832A', dark: '#A06820' },
+            bronze: '#8B5A2B',
+            deep: '#3D1F08',
+            cream: '#FAF7F2',
+            warm: '#F2EBE0',
+            ice: '#E8F2F5',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --copper: #D4943A;
+      --copper-light: #E0A84A;
+      --copper-dark: #B87330;
+      --deep: #EDE8E0;
+      --cream: #14100B;
+      --warm: #1A1208;
+      --surface: #1E1610;
+      --text-mid: #C8B098;
+      --text-muted: #7A9EA5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--cream);
+      color: var(--deep);
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .heading-display {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .section-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6875rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--copper);
+      font-weight: 500;
+    }
+
+    /* NAV */
+    .nav-glass {
+      background: rgba(20, 16, 11, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 148, 58, 0.12);
+      box-shadow: 0 1px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 400;
+      color: var(--text-mid);
+      transition: color 0.2s ease;
+      text-decoration: none;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--copper);
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover { color: var(--copper); }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; border-radius: 2px; }
+
+    /* BUTTONS */
+    .btn-copper {
+      background: linear-gradient(135deg, #D4943A 0%, #C4832A 50%, #A06820 100%);
+      box-shadow: 0 4px 20px rgba(196, 131, 42, 0.35), 0 1px 4px rgba(61, 31, 8, 0.2);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-copper:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(196, 131, 42, 0.45), 0 2px 8px rgba(61, 31, 8, 0.25);
+    }
+    .btn-copper:active { transform: translateY(0); }
+    .btn-copper:focus-visible { outline: 2px solid #C4832A; outline-offset: 3px; }
+
+    .btn-ghost {
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: rgba(255,255,255,0.88);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.6);
+      transform: translateY(-2px);
+    }
+    .btn-ghost:active { transform: translateY(0); }
+    .btn-ghost:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+    /* SERVICE CARDS */
+    .service-card {
+      overflow: hidden;
+      background: #1E1610;
+      border: 1px solid rgba(212, 148, 58, 0.1);
+      border-radius: 1.25rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.35), 0 8px 40px rgba(0,0,0,0.3);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.4s ease;
+      position: relative;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(145deg, rgba(212,148,58,0.1) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    .service-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(212, 148, 58, 0.38);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 24px 64px rgba(0,0,0,0.35), 0 0 48px rgba(212,148,58,0.07);
+    }
+    .service-card:hover::after { opacity: 1; }
+    .service-card-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .service-card:hover .service-card-img { transform: scale(1.06); }
+
+    /* DIVIDER */
+    .copper-line {
+      height: 1px;
+      border: none;
+      background: linear-gradient(90deg, transparent, var(--copper), transparent);
+    }
+    .copper-line-left {
+      height: 1px;
+      border: none;
+      background: linear-gradient(90deg, var(--copper), transparent);
+      width: 64px;
+    }
+
+    /* CONTACT CARD */
+    .info-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(196, 131, 42, 0.2);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    /* FADE UP ANIMATION */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+
+    @keyframes float-down {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.5; }
+      50% { transform: translateX(-50%) translateY(8px); opacity: 1; }
+    }
+    .scroll-hint { animation: float-down 2.2s ease-in-out infinite; }
+
+    /* HERO SLIDESHOW */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hero-slide.active { opacity: 1; }
+
+    .hero-slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.76) saturate(0.8) contrast(1.04);
+    }
+
+    /* Ken Burns keyframes */
+    @keyframes kb1 {
+      from { transform: scale(1.0) translate(0, 0); }
+      to   { transform: scale(1.14) translate(-1.5%, -1.5%); }
+    }
+    @keyframes kb2 {
+      from { transform: scale(1.14) translate(1%, 1%); }
+      to   { transform: scale(1.0) translate(0, 0); }
+    }
+    @keyframes kb3 {
+      from { transform: scale(1.08) translate(-2.5%, 0); }
+      to   { transform: scale(1.08) translate(2.5%, 0); }
+    }
+    @keyframes kb4 {
+      from { transform: scale(1.08) translate(2.5%, -1%); }
+      to   { transform: scale(1.08) translate(-2.5%, 1%); }
+    }
+    .kb-play-1 { animation: kb1 8s ease-out forwards; }
+    .kb-play-2 { animation: kb2 8s ease-out forwards; }
+    .kb-play-3 { animation: kb3 8s ease-in-out forwards; }
+    .kb-play-4 { animation: kb4 8s ease-in-out forwards; }
+
+    .hero-arrow {
+      position: absolute;
+      bottom: 2.5rem;
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(10, 5, 2, 0.5);
+      border: 1px solid rgba(196, 131, 42, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+      color: rgba(255, 255, 255, 0.75);
+    }
+    .hero-arrow:hover {
+      background: rgba(10, 5, 2, 0.85);
+      border-color: rgba(196, 131, 42, 0.6);
+      color: white;
+    }
+    .hero-arrow:focus-visible { outline: 2px solid rgba(196, 131, 42, 0.6); outline-offset: 3px; }
+
+    @media (max-width: 768px) {
+      .hero-text-wrap { padding: 0 1.5rem !important; }
+      .hero-text-wrap h1 { font-size: clamp(2.6rem, 10vw, 5rem) !important; }
+    }
+
+    /* Nav auto-hide on scroll */
+    header { transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+    /* Services carousel */
+    .svc-card-item { flex-shrink: 0; width: calc((100% - 2 * 1.25rem) / 3); }
+    @media (max-width: 900px) { .svc-card-item { width: calc((100% - 1.25rem) / 2); } }
+    @media (max-width: 540px) { .svc-card-item { width: 100%; } }
+
+    #svc-track { transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+    .svc-arrow {
+      position: absolute;
+      top: 45%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(20, 16, 11, 0.82);
+      border: 1px solid rgba(212, 148, 58, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+      color: rgba(237, 232, 224, 0.85);
+    }
+    .svc-arrow:hover {
+      background: rgba(10, 6, 2, 0.97);
+      border-color: rgba(212, 148, 58, 0.6);
+      color: white;
+    }
+    .svc-arrow:focus-visible { outline: 2px solid rgba(212, 148, 58, 0.6); outline-offset: 3px; }
+    .svc-arrow:disabled { opacity: 0.3; pointer-events: none; }
+
+    /* About section responsive */
+    @media (max-width: 860px) {
+      #sobre-mi > div { grid-template-columns: 1fr !important; gap: 3rem !important; }
+      #sobre-mi > div > div:first-child { max-width: 420px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAVIGATION ─── -->
+  <header class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <nav class="max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between" style="height:72px;">
+
+      <a href="#inicio" style="display:flex; align-items:center; gap:0.75rem; text-decoration:none; flex-shrink:0;">
+        <img id="nav-logo" src="./LOGO.png" alt="PGR Photographer" style="height:78px; width:auto;" />
+        <span style="font-family:'Cinzel', serif; font-size:0.85rem; font-weight:400; color:#FFFFFF; letter-spacing:0.16em; white-space:nowrap; text-transform:uppercase; line-height:1.3; text-shadow:0 1px 8px rgba(0,0,0,0.6);">PGR <span style="color:#F2B347; letter-spacing:0.12em; text-shadow:0 0 18px rgba(242,179,71,0.45);">Photography</span></span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-10">
+        <a href="#servicios" class="nav-link">Servicios</a>
+        <a href="#sobre-mi" class="nav-link">Sobre mí</a>
+        <a href="#ubicacion" class="nav-link">Ubicación</a>
+        <a href="#contacto" class="nav-link">Contacto</a>
+      </div>
+
+      <a href="https://wa.me/34682402254" target="_blank" rel="noopener"
+         class="btn-copper hidden md:inline-flex gap-2 px-5 py-2.5 rounded-full text-white text-sm font-medium">
+        <svg style="width:16px;height:16px;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+
+      <button id="mob-btn" class="md:hidden p-2 rounded-lg focus-visible:outline-none" aria-label="Abrir menú" style="color:var(--copper);">
+        <svg style="width:24px;height:24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </nav>
+
+    <div id="mob-menu" class="hidden md:hidden px-6 pb-5" style="border-top:1px solid rgba(212,148,58,0.12);">
+      <div class="flex flex-col gap-5 pt-5">
+        <a href="#servicios" class="nav-link">Servicios</a>
+        <a href="#sobre-mi" class="nav-link">Sobre mí</a>
+        <a href="#ubicacion" class="nav-link">Ubicación</a>
+        <a href="#contacto" class="nav-link">Contacto</a>
+        <a href="https://wa.me/34682402254" target="_blank" rel="noopener"
+           class="btn-copper justify-center gap-2 px-5 py-3 rounded-full text-white text-sm font-medium">
+          <svg style="width:16px;height:16px;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ─── SECTION 1: INICIO / HERO ─── -->
+  <section id="inicio" style="position:relative; height:100vh; min-height:640px; overflow:hidden; background:#080401;">
+
+    <!-- 10 fotos con Ken Burns -->
+    <div class="hero-slide active" data-kb="1">
+      <img class="hero-slide-img" src="./FOTOS/RECIEN NACIDO.jpg" style="object-position:center 32%;" alt="" aria-hidden="true" />
+    </div>
+    <div class="hero-slide" data-kb="1">
+      <img class="hero-slide-img" src="./FOTOS/MATERNITY 2 (upscaled).png" style="object-position:center 15%;" alt="" aria-hidden="true" />
+    </div>
+    <div class="hero-slide" data-kb="4">
+      <img class="hero-slide-img" src="./FOTOS/PORTRAIT.jpg" style="object-position:center 5%;" alt="" aria-hidden="true" />
+    </div>
+    <div class="hero-slide" data-kb="2">
+      <img class="hero-slide-img" src="./FOTOS/PORTRAIT 2.jpg" style="object-position:center 5%;" alt="" aria-hidden="true" />
+    </div>
+    <div class="hero-slide" data-kb="3">
+      <img class="hero-slide-img" src="./FOTOS/BAUTIZO.jpg" style="object-position:center center;" alt="" aria-hidden="true" />
+    </div>
+    <div class="hero-slide" data-kb="2">
+      <img class="hero-slide-img" src="./FOTOS/BIRTHDAY.jpg" style="object-position:center 28%;" alt="" aria-hidden="true" />
+    </div>
+    <div class="hero-slide" data-kb="4">
+      <img class="hero-slide-img" src="./FOTOS/FIESTA TOTAL.jpg" style="object-position:center center;" alt="" aria-hidden="true" />
+    </div>
+
+    <!-- Gradiente izquierdo: zona oscura donde vive el texto -->
+    <div style="position:absolute; inset:0; z-index:3; background:linear-gradient(105deg, rgba(6,3,1,0.97) 0%, rgba(6,3,1,0.88) 20%, rgba(6,3,1,0.55) 42%, rgba(6,3,1,0.12) 65%, transparent 82%);"></div>
+    <!-- Superior e inferior -->
+    <div style="position:absolute; inset:0; z-index:3; background:linear-gradient(to bottom, rgba(6,3,1,0.5) 0%, transparent 18%, transparent 60%, rgba(6,3,1,0.85) 100%);"></div>
+    <!-- Tinte cobre en la zona derecha -->
+    <div style="position:absolute; inset:0; z-index:3; background:radial-gradient(ellipse at 75% 35%, rgba(196,131,42,0.12) 0%, transparent 50%);"></div>
+
+    <!-- Texto: layout editorial izquierdo -->
+    <div class="hero-text-wrap" style="position:absolute; inset:0; z-index:10; display:flex; align-items:center; padding:0 5rem; padding-top:72px; padding-bottom:6rem;">
+      <div style="max-width:560px;">
+        <p class="section-label" style="color:rgba(212,148,58,0.85); margin-bottom:2rem; animation:fadeUp 0.7s 0.1s both;">PGR Photography &nbsp;·&nbsp; Madrid, España</p>
+
+        <h1 class="heading-display" style="color:white; font-size:clamp(3.2rem,7.5vw,7rem); font-weight:300; line-height:1.04; margin-bottom:1.75rem; animation:fadeUp 0.7s 0.2s both; text-shadow:0 2px 16px rgba(0,0,0,0.9), 0 8px 48px rgba(0,0,0,0.65);">
+          Momentos que<br>
+          <em style="font-style:italic; display:inline-block; padding-bottom:0.12em; background:linear-gradient(135deg,#E0A84A 0%,#C4832A 50%,#A06820 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">perduran</em>
+        </h1>
+
+        <p style="color:rgba(255,255,255,0.6); font-size:1.05rem; line-height:1.8; max-width:400px; margin-bottom:2.75rem; font-weight:300; animation:fadeUp 0.7s 0.35s both; text-shadow:0 2px 12px rgba(0,0,0,0.8);">
+          Fotografía artística que captura la esencia de tus momentos más especiales — retratos, bodas y eventos únicos.
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; animation:fadeUp 0.7s 0.5s both;">
+          <a href="https://wa.me/34682402254" target="_blank" rel="noopener"
+             class="btn-copper gap-2.5 px-8 py-4 rounded-full text-white font-medium" style="font-size:0.9375rem;">
+            <svg style="width:18px;height:18px;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Reserva tu sesión
+          </a>
+          <a href="#servicios" class="btn-ghost gap-2 px-8 py-4 rounded-full font-medium" style="font-size:0.9375rem;">
+            Ver servicios
+            <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles: contador + barra de progreso + flechas (esquina inferior derecha) -->
+    <div style="position:absolute; bottom:2.5rem; right:2.5rem; z-index:20; display:flex; flex-direction:column; align-items:flex-end; gap:0.75rem;">
+      <div style="display:flex; align-items:baseline; gap:0.4rem;">
+        <span id="hero-cur" style="font-family:'Cinzel',serif; font-size:1.2rem; font-weight:400; color:white; line-height:1;">01</span>
+        <span style="font-size:0.62rem; color:rgba(255,255,255,0.28); letter-spacing:0.1em;">/ 07</span>
+      </div>
+      <div style="width:80px; height:2px; background:rgba(255,255,255,0.14); border-radius:2px; overflow:hidden;">
+        <div id="hero-prog" style="height:100%; background:linear-gradient(to right,#D4943A,#C4832A); width:0; border-radius:2px;"></div>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button id="hero-prev" class="hero-arrow" style="position:static; transform:none;" aria-label="Foto anterior">
+          <svg style="width:17px;height:17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="hero-next" class="hero-arrow" style="position:static; transform:none;" aria-label="Foto siguiente">
+          <svg style="width:17px;height:17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" style="position:absolute; bottom:2.5rem; left:50%; z-index:20;">
+      <svg style="width:20px;height:20px;color:rgba(255,255,255,0.3);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ─── SECTION 2: SERVICIOS ─── -->
+  <section id="servicios" style="background-color:var(--cream); padding:7rem 0;">
+    <div style="max-width:1280px; margin:0 auto; padding:0 1.5rem;">
+
+      <div class="fade-up" style="text-align:center; margin-bottom:4rem;">
+        <p class="section-label" style="margin-bottom:1rem;">Packs &amp; Precios de Lanzamiento</p>
+        <h2 class="heading-display" style="font-size:clamp(2.5rem,5vw,4rem); font-weight:300; color:var(--deep);">Servicios</h2>
+        <hr class="copper-line" style="width:64px; margin:1.5rem auto 0;">
+      </div>
+
+      <!-- Carousel -->
+      <div style="position:relative; padding:0 3rem;">
+        <button id="svc-prev" class="svc-arrow" style="left:0;" aria-label="Servicio anterior">
+          <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <div style="overflow:hidden;">
+          <div id="svc-track" style="display:flex; gap:1.25rem;">
+
+            <!-- 01: Recién Nacido -->
+            <div class="service-card svc-card-item">
+              <div style="position:relative; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; aspect-ratio:3/4;">
+                <img src="./FOTOS/NEW BORN.jpg" alt="Recién Nacido"
+                     class="service-card-img" style="object-position:center;" />
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,2,0.82) 0%, transparent 55%);"></div>
+                <div style="position:absolute; top:1.25rem; right:1.25rem; background:linear-gradient(135deg,#D4943A,#A06820); border-radius:2rem; padding:0.3rem 0.875rem;">
+                  <span style="color:white; font-size:0.875rem; font-weight:500;">240 €</span>
+                </div>
+                <div style="position:absolute; bottom:1.25rem; left:1.25rem;">
+                  <span class="section-label" style="color:rgba(212,148,58,0.85);">01</span>
+                </div>
+              </div>
+              <div style="padding:1.5rem;">
+                <h3 class="heading-display" style="font-size:1.5rem; font-weight:500; color:var(--deep); margin-bottom:0.625rem;">Recién Nacido</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">Hasta 3 horas</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">20+ fotos</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">5 copias impresas</span>
+                </div>
+                <p style="font-size:0.875rem; line-height:1.75; color:var(--text-muted);">A domicilio, sin prisas. Mínimo 20 fotos editadas en alta resolución.</p>
+              </div>
+            </div>
+
+            <!-- 02: Maternidad -->
+            <div class="service-card svc-card-item">
+              <div style="position:relative; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; aspect-ratio:3/4;">
+                <img src="./FOTOS/MATERNITY.jpg" alt="Maternidad"
+                     class="service-card-img" style="object-position:center top;" />
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,2,0.82) 0%, transparent 55%);"></div>
+                <div style="position:absolute; top:1.25rem; right:1.25rem; background:linear-gradient(135deg,#D4943A,#A06820); border-radius:2rem; padding:0.3rem 0.875rem;">
+                  <span style="color:white; font-size:0.875rem; font-weight:500;">150 €</span>
+                </div>
+                <div style="position:absolute; bottom:1.25rem; left:1.25rem;">
+                  <span class="section-label" style="color:rgba(212,148,58,0.85);">02</span>
+                </div>
+              </div>
+              <div style="padding:1.5rem;">
+                <h3 class="heading-display" style="font-size:1.5rem; font-weight:500; color:var(--deep); margin-bottom:0.625rem;">Maternidad</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">1–2 horas</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">15+ fotos</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">A domicilio</span>
+                </div>
+                <p style="font-size:0.875rem; line-height:1.75; color:var(--text-muted);">Sesión íntima para celebrar la espera. Descarga digital en alta resolución.</p>
+              </div>
+            </div>
+
+            <!-- 03: Bautizo -->
+            <div class="service-card svc-card-item">
+              <div style="position:relative; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; aspect-ratio:3/4;">
+                <img src="./FOTOS/BAUTIZO.jpg" alt="Bautizo"
+                     class="service-card-img" style="object-position:center top;" />
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,2,0.82) 0%, transparent 55%);"></div>
+                <div style="position:absolute; top:1.25rem; right:1.25rem; background:linear-gradient(135deg,#D4943A,#A06820); border-radius:2rem; padding:0.3rem 0.875rem;">
+                  <span style="color:white; font-size:0.875rem; font-weight:500;">200 €</span>
+                </div>
+                <div style="position:absolute; bottom:1.25rem; left:1.25rem;">
+                  <span class="section-label" style="color:rgba(212,148,58,0.85);">03</span>
+                </div>
+              </div>
+              <div style="padding:1.5rem;">
+                <h3 class="heading-display" style="font-size:1.5rem; font-weight:500; color:var(--deep); margin-bottom:0.625rem;">Bautizo</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">Hasta 3 horas</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">40+ fotos</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">En el evento</span>
+                </div>
+                <p style="font-size:0.875rem; line-height:1.75; color:var(--text-muted);">Cobertura completa del día, desde la ceremonia hasta la celebración.</p>
+              </div>
+            </div>
+
+            <!-- 04: Retrato -->
+            <div class="service-card svc-card-item">
+              <div style="position:relative; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; aspect-ratio:3/4;">
+                <img src="./FOTOS/PORTRAIT.jpg" alt="Retrato"
+                     class="service-card-img" style="object-position:center top;" />
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,2,0.82) 0%, transparent 55%);"></div>
+                <div style="position:absolute; top:1.25rem; right:1.25rem; background:linear-gradient(135deg,#D4943A,#A06820); border-radius:2rem; padding:0.3rem 0.875rem;">
+                  <span style="color:white; font-size:0.875rem; font-weight:500;">85 €</span>
+                </div>
+                <div style="position:absolute; bottom:1.25rem; left:1.25rem;">
+                  <span class="section-label" style="color:rgba(212,148,58,0.85);">04</span>
+                </div>
+              </div>
+              <div style="padding:1.5rem;">
+                <h3 class="heading-display" style="font-size:1.5rem; font-weight:500; color:var(--deep); margin-bottom:0.625rem;">Retrato</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">30 min</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">8 fotos editadas</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">Exterior</span>
+                </div>
+                <p style="font-size:0.875rem; line-height:1.75; color:var(--text-muted);">Sesión en parques de Madrid. Descarga digital en alta resolución.</p>
+              </div>
+            </div>
+
+            <!-- 05: Mini Cumple -->
+            <div class="service-card svc-card-item">
+              <div style="position:relative; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; aspect-ratio:3/4;">
+                <img src="./FOTOS/BIRTHDAY.jpg" alt="Mini Cumple"
+                     class="service-card-img" style="object-position:center top;" />
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,2,0.82) 0%, transparent 55%);"></div>
+                <div style="position:absolute; top:1.25rem; right:1.25rem; background:linear-gradient(135deg,#D4943A,#A06820); border-radius:2rem; padding:0.3rem 0.875rem;">
+                  <span style="color:white; font-size:0.875rem; font-weight:500;">95–110 €</span>
+                </div>
+                <div style="position:absolute; bottom:1.25rem; left:1.25rem;">
+                  <span class="section-label" style="color:rgba(212,148,58,0.85);">05</span>
+                </div>
+              </div>
+              <div style="padding:1.5rem;">
+                <h3 class="heading-display" style="font-size:1.5rem; font-weight:500; color:var(--deep); margin-bottom:0.625rem;">Mini Cumple</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">45–60 min</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">20 fotos editadas</span>
+                </div>
+                <p style="font-size:0.875rem; line-height:1.75; color:var(--text-muted);">Solo el momento tarta. Ideal para meriendas en casa o parque del barrio.</p>
+              </div>
+            </div>
+
+            <!-- 06: Fiesta Completa -->
+            <div class="service-card svc-card-item">
+              <div style="position:relative; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; aspect-ratio:3/4;">
+                <img src="./FOTOS/FIESTA TOTAL.jpg" alt="Fiesta Completa"
+                     class="service-card-img" style="object-position:center;" />
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,2,0.82) 0%, transparent 55%);"></div>
+                <div style="position:absolute; top:1.25rem; right:1.25rem; display:flex; flex-direction:column; align-items:flex-end; gap:0.375rem;">
+                  <div style="background:linear-gradient(135deg,#D4943A,#A06820); border-radius:2rem; padding:0.3rem 0.875rem;">
+                    <span style="color:white; font-size:0.875rem; font-weight:500;">150–180 €</span>
+                  </div>
+                  <div style="background:rgba(196,131,42,0.18); border:1px solid rgba(196,131,42,0.4); border-radius:2rem; padding:0.15rem 0.6rem;">
+                    <span style="color:rgba(212,148,58,0.9); font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase;">El favorito</span>
+                  </div>
+                </div>
+                <div style="position:absolute; bottom:1.25rem; left:1.25rem;">
+                  <span class="section-label" style="color:rgba(212,148,58,0.85);">06</span>
+                </div>
+              </div>
+              <div style="padding:1.5rem;">
+                <h3 class="heading-display" style="font-size:1.5rem; font-weight:500; color:var(--deep); margin-bottom:0.625rem;">Fiesta Completa</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">2 horas</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">50–60 fotos</span>
+                  <span style="font-size:0.7rem; color:var(--copper); background:rgba(196,131,42,0.1); border-radius:2rem; padding:0.2rem 0.6rem; letter-spacing:0.06em;">+1 ampliación 15x20</span>
+                </div>
+                <p style="font-size:0.875rem; line-height:1.75; color:var(--text-muted);">Cobertura completa de la fiesta. Regalo: 1 ampliación 15×20 para el cumpleañero.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <button id="svc-next" class="svc-arrow" style="right:0;" aria-label="Siguiente servicio">
+          <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ─── SECTION 3: SOBRE MÍ ─── -->
+  <section id="sobre-mi" style="background-color:var(--cream); padding:7rem 0; overflow:hidden;">
+    <div style="max-width:1280px; margin:0 auto; padding:0 1.5rem; display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;">
+
+      <!-- Photo -->
+      <div class="fade-up" style="position:relative;">
+        <div style="position:relative; border-radius:1.5rem; overflow:hidden; aspect-ratio:3/4; box-shadow: 0 8px 64px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(212,148,58,0.12);">
+          <img src="./FOTOS/PAOLA GARCIA.jpeg" alt="Paola García — PGR Photographer"
+               style="width:100%; height:100%; object-fit:cover; object-position:center top; display:block;" />
+          <!-- Color grade overlay -->
+          <div style="position:absolute; inset:0; background:linear-gradient(to bottom, transparent 50%, rgba(14,9,4,0.72) 100%); mix-blend-mode:multiply;"></div>
+          <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 30% 20%, rgba(196,131,42,0.08) 0%, transparent 60%);"></div>
+          <!-- Bottom label -->
+          <div style="position:absolute; bottom:1.75rem; left:1.75rem;">
+            <span style="font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.22em; text-transform:uppercase; color:rgba(212,148,58,0.85);">PGR Photographer</span>
+          </div>
+        </div>
+        <!-- Decorative copper border accent -->
+        <div style="position:absolute; top:-1.25rem; left:-1.25rem; width:96px; height:96px; border-top:2px solid rgba(212,148,58,0.35); border-left:2px solid rgba(212,148,58,0.35); border-radius:6px; pointer-events:none;"></div>
+        <div style="position:absolute; bottom:-1.25rem; right:-1.25rem; width:96px; height:96px; border-bottom:2px solid rgba(212,148,58,0.25); border-right:2px solid rgba(212,148,58,0.25); border-radius:6px; pointer-events:none;"></div>
+      </div>
+
+      <!-- Text -->
+      <div class="fade-up">
+        <p class="section-label" style="margin-bottom:1rem;">La fotógrafa</p>
+        <h2 class="heading-display" style="font-size:clamp(2.5rem,4.5vw,4rem); font-weight:300; color:var(--deep); margin-bottom:0.5rem; line-height:1.05;">
+          Paola<br>
+          <em style="font-style:italic; background:linear-gradient(135deg,#D4943A 0%,#C4832A 50%,#A06820 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:inline-block;">García</em>
+        </h2>
+        <hr class="copper-line-left" style="margin:1.75rem 0 2rem;">
+
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <p style="color:var(--text-mid); font-size:1rem; line-height:1.85; font-weight:300;">
+            Soy fotógrafa afincada en Madrid, especializada en momentos que importan de verdad: los primeros días de un bebé, la panza que crece, una fiesta llena de risas o un retrato que te represente tal como eres.
+          </p>
+          <p style="color:var(--text-mid); font-size:1rem; line-height:1.85; font-weight:300;">
+            Trabajo con luz natural y un ojo educado para los detalles pequeños — porque son esos instantes que no se repiten los que merecen ser eternos.
+          </p>
+          <p style="color:var(--text-mid); font-size:1rem; line-height:1.85; font-weight:300;">
+            Cada sesión la preparo con calma y sin prisas. Mi objetivo no es solo hacer fotos bonitas, sino que cuando las veas meses después sientas exactamente lo mismo que sentiste ese día.
+          </p>
+        </div>
+
+        <div style="display:flex; gap:2.5rem; margin-top:2.5rem; padding-top:2.5rem; border-top:1px solid rgba(212,148,58,0.14);">
+          <div>
+            <p class="heading-display" style="font-size:2.25rem; font-weight:300; color:var(--deep); line-height:1;">100%</p>
+            <p style="font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--copper); margin-top:4px;">Natural</p>
+          </div>
+        </div>
+
+        <div style="margin-top:2.25rem;">
+          <a href="https://wa.me/34682402254" target="_blank" rel="noopener"
+             class="btn-copper gap-2.5 px-7 py-3.5 rounded-full text-white font-medium" style="font-size:0.875rem;">
+            <svg style="width:16px;height:16px;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Hablemos
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ─── SECTION 4: UBICACIÓN ─── -->
+  <section id="ubicacion" style="background-color:var(--warm); padding:7rem 0;">
+    <div style="max-width:1280px; margin:0 auto; padding:0 1.5rem 0 3rem; display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;">
+
+      <div class="fade-up">
+        <p class="section-label" style="margin-bottom:1rem;">Encuéntranos</p>
+        <h2 class="heading-display" style="font-size:clamp(2.5rem,5vw,4rem); font-weight:300; color:var(--deep); margin-bottom:1.5rem;">Ubicación</h2>
+        <hr class="copper-line-left" style="margin-bottom:2.5rem;">
+
+        <div style="display:flex; flex-direction:column; gap:1.75rem;">
+
+          <div style="display:flex; align-items:flex-start; gap:1rem;">
+            <div style="width:36px; height:36px; border-radius:50%; background:rgba(212,148,58,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg style="width:16px;height:16px;" fill="none" stroke="#C4832A" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+              <p style="font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--copper); margin-bottom:4px;">Dirección</p>
+              <p style="color:var(--deep); font-size:0.9375rem;">Madrid, España</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:flex-start; gap:1rem;">
+            <div style="width:36px; height:36px; border-radius:50%; background:rgba(212,148,58,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg style="width:16px;height:16px;" fill="none" stroke="#C4832A" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <p style="font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--copper); margin-bottom:4px;">Horario</p>
+              <p style="color:var(--deep); font-size:0.9375rem;">Lunes – Viernes: 9:00 AM – 6:00 PM</p>
+              <p style="color:var(--text-muted); font-size:0.85rem; margin-top:2px;">Sábados con cita previa</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:flex-start; gap:1rem;">
+            <div style="width:36px; height:36px; border-radius:50%; background:rgba(212,148,58,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg style="width:16px;height:16px;" fill="currentColor" viewBox="0 0 24 24" color="#C4832A"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" fill="#C4832A"/></svg>
+            </div>
+            <div>
+              <p style="font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--copper); margin-bottom:4px;">WhatsApp</p>
+              <a href="https://wa.me/34682402254" style="color:var(--deep); font-size:0.9375rem; text-decoration:none; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.6'" onmouseout="this.style.opacity='1'">+34 682 40 22 54</a>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:flex-start; gap:1rem;">
+            <div style="width:36px; height:36px; border-radius:50%; background:rgba(212,148,58,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg style="width:16px;height:16px;" fill="none" stroke="#C4832A" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <p style="font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--copper); margin-bottom:4px;">Email</p>
+              <a href="mailto:pgrphotographer@gmail.com" style="color:var(--deep); font-size:0.9375rem; text-decoration:none; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.6'" onmouseout="this.style.opacity='1'">pgrphotographer@gmail.com</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="fade-up" style="border-radius:1.25rem; overflow:hidden; height:420px; box-shadow:0 8px 48px rgba(61,31,8,0.12);">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d193595.15830869428!2d-3.870760895695375!3d40.41694773553906!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd422997800a3c81%3A0xc436dec1618c2269!2sMadrid%2C+Spain!5e0!3m2!1ses!2ses!4v1718500000004"
+          width="100%" height="100%"
+          style="border:0;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="PGR Photographer — Ubicación">
+        </iframe>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ─── SECTION 4: CONTACTO ─── -->
+  <section id="contacto" style="background-color:#0D0907; padding:7rem 0; position:relative; overflow:hidden;">
+    <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 50% -10%, rgba(196,131,42,0.18) 0%, transparent 55%); pointer-events:none;"></div>
+    <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 20% 100%, rgba(196,131,42,0.07) 0%, transparent 50%); pointer-events:none;"></div>
+
+    <div style="max-width:800px; margin:0 auto; padding:0 1.5rem; text-align:center; position:relative; z-index:1;">
+
+      <div class="fade-up">
+        <p class="section-label" style="color:rgba(212,148,58,0.65); margin-bottom:1rem;">Hablemos</p>
+        <h2 class="heading-display" style="color:white; font-size:clamp(2.5rem,5vw,4.5rem); font-weight:300; margin-bottom:1.25rem;">
+          ¿Listo para tu<br>
+          <em style="font-style:italic; display:inline-block; padding-bottom:0.45em; margin-bottom:-0.45em; background:linear-gradient(135deg,#D4943A 0%,#C4832A 50%,#A06820 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">sesión?</em>
+        </h2>
+        <p style="color:rgba(255,255,255,0.45); line-height:1.75; max-width:420px; margin:0 auto 3.5rem; font-size:1rem; font-weight:300;">
+          Escríbenos por WhatsApp y te respondemos en menos de 24 horas para coordinar tu sesión.
+        </p>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2.75rem;" class="fade-up">
+
+        <div class="info-card" style="text-align:center;">
+          <svg style="width:22px;height:22px;margin:0 auto 0.75rem;color:#C4832A;display:block;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <p style="font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(196,131,42,0.65); margin-bottom:6px;">WhatsApp</p>
+          <a href="https://wa.me/34682402254" style="color:rgba(255,255,255,0.82); font-size:0.9rem; text-decoration:none; display:block; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.6'" onmouseout="this.style.opacity='1'">+34 682 40 22 54</a>
+        </div>
+
+        <div class="info-card" style="text-align:center;">
+          <svg style="width:22px;height:22px;margin:0 auto 0.75rem;display:block;" fill="none" stroke="#C4832A" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p style="font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(196,131,42,0.65); margin-bottom:6px;">Horario</p>
+          <p style="color:rgba(255,255,255,0.82); font-size:0.9rem;">Lun–Vie 9AM–6PM</p>
+        </div>
+
+        <div class="info-card" style="text-align:center;">
+          <svg style="width:22px;height:22px;margin:0 auto 0.75rem;display:block;" fill="none" stroke="#C4832A" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke-width="1.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-width="2" stroke-linecap="round"/></svg>
+          <p style="font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(196,131,42,0.65); margin-bottom:6px;">Instagram</p>
+          <a href="https://www.instagram.com/pgrphotographer/" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.82); font-size:0.9rem; text-decoration:none; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.6'" onmouseout="this.style.opacity='1'">@pgrphotographer</a>
+        </div>
+
+      </div>
+
+      <a href="https://wa.me/34682402254" target="_blank" rel="noopener"
+         class="btn-copper fade-up gap-3 px-10 py-4 rounded-full text-white font-medium" style="font-size:0.9375rem;">
+        <svg style="width:18px;height:18px;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Escríbenos ahora
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- ─── WATERMARK ─── -->
+  <div style="position:fixed; bottom:1.25rem; right:1.5rem; z-index:200; pointer-events:none;">
+    <img id="watermark-logo" src="./LOGO.png" style="width:88px; height:88px; object-fit:contain; opacity:0.22;" alt="" aria-hidden="true" />
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer style="background:#080604; padding:1.5rem 0; border-top:1px solid rgba(212,148,58,0.1);">
+    <div style="max-width:1280px; margin:0 auto; padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+      <img id="footer-logo" src="./LOGO.png" alt="PGR Photographer" style="height:32px; width:auto; opacity:0.5;" />
+      <p style="font-size:0.72rem; color:rgba(255,255,255,0.25); letter-spacing:0.06em;">© 2025 PGR Photographer · Madrid, España</p>
+    </div>
+  </footer>
+
+
+  <script>
+    // Remove logo background (light blue #E8F2F5) via canvas
+    (function() {
+      const BG_R = 232, BG_G = 242, BG_B = 245, THRESH = 38;
+      function removeBg(src, targets) {
+        const tmpImg = new Image();
+        tmpImg.onload = function() {
+          const c = document.createElement('canvas');
+          c.width = tmpImg.naturalWidth; c.height = tmpImg.naturalHeight;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(tmpImg, 0, 0);
+          const id = ctx.getImageData(0, 0, c.width, c.height);
+          const d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const dist = Math.hypot(d[i]-BG_R, d[i+1]-BG_G, d[i+2]-BG_B);
+            if (dist < THRESH) d[i+3] = 0;
+          }
+          ctx.putImageData(id, 0, 0);
+          const url = c.toDataURL('image/png');
+          targets.forEach(function(el) { if (el) el.src = url; });
+        };
+        tmpImg.src = src;
+      }
+      removeBg('./LOGO.png', [
+        document.getElementById('nav-logo'),
+        document.getElementById('watermark-logo'),
+        document.getElementById('footer-logo')
+      ]);
+    })();
+
+    // Nav auto-hide on scroll down, show on scroll up
+    (function() {
+      const navEl = document.querySelector('header');
+      let lastY = 0;
+      window.addEventListener('scroll', function() {
+        const y = window.scrollY;
+        if (y > 90) {
+          navEl.style.transform = y > lastY ? 'translateY(-100%)' : 'translateY(0)';
+        } else {
+          navEl.style.transform = 'translateY(0)';
+        }
+        lastY = y;
+      }, { passive: true });
+    })();
+
+    // Services carousel
+    (function() {
+      const track = document.getElementById('svc-track');
+      const cards = track.querySelectorAll('.svc-card-item');
+      const prevBtn = document.getElementById('svc-prev');
+      const nextBtn = document.getElementById('svc-next');
+      const GAP = 20; // 1.25rem
+      let idx = 0;
+
+      function getVisible() {
+        const w = track.parentElement.offsetWidth;
+        if (w < 541) return 1;
+        if (w < 901) return 2;
+        return 3;
+      }
+
+      function update() {
+        const cardW = cards[0].offsetWidth;
+        track.style.transform = 'translateX(-' + (idx * (cardW + GAP)) + 'px)';
+        const vis = getVisible();
+        const maxIdx = cards.length - vis;
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx >= maxIdx;
+      }
+
+      prevBtn.addEventListener('click', function() { if (idx > 0) { idx--; update(); } });
+      nextBtn.addEventListener('click', function() {
+        if (idx < cards.length - getVisible()) { idx++; update(); }
+      });
+
+      window.addEventListener('resize', function() {
+        idx = 0;
+        track.style.transition = 'none';
+        update();
+        requestAnimationFrame(function() { track.style.transition = ''; });
+      }, { passive: true });
+
+      update();
+    })();
+
+    // Hero slideshow con Ken Burns + contador + barra de progreso
+    (function() {
+      const slides = document.querySelectorAll('.hero-slide');
+      const curEl  = document.getElementById('hero-cur');
+      const progEl = document.getElementById('hero-prog');
+      const DURATION = 5500;
+      const kbClasses = ['kb-play-1','kb-play-2','kb-play-3','kb-play-4'];
+      let idx = 0, timer;
+
+      function startKB(slide) {
+        const img = slide.querySelector('.hero-slide-img');
+        const kb  = 'kb-play-' + (slide.dataset.kb || '1');
+        kbClasses.forEach(c => img.classList.remove(c));
+        void img.offsetWidth;
+        img.classList.add(kb);
+      }
+
+      function startProgress() {
+        progEl.style.transition = 'none';
+        progEl.style.width = '0%';
+        void progEl.offsetWidth;
+        progEl.style.transition = 'width ' + DURATION + 'ms linear';
+        progEl.style.width = '100%';
+      }
+
+      function goTo(n) {
+        slides[idx].classList.remove('active');
+        idx = (n + slides.length) % slides.length;
+        slides[idx].classList.add('active');
+        startKB(slides[idx]);
+        curEl.textContent = String(idx + 1).padStart(2, '0');
+        startProgress();
+        clearInterval(timer);
+        timer = setInterval(() => goTo(idx + 1), DURATION);
+      }
+
+      startKB(slides[0]);
+      startProgress();
+      timer = setInterval(() => goTo(1), DURATION);
+
+      document.getElementById('hero-prev').addEventListener('click', () => goTo(idx - 1));
+      document.getElementById('hero-next').addEventListener('click', () => goTo(idx + 1));
+    })();
+
+    // Mobile menu
+    const mobBtn = document.getElementById('mob-btn');
+    const mobMenu = document.getElementById('mob-menu');
+    mobBtn.addEventListener('click', () => mobMenu.classList.toggle('hidden'));
+    mobMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobMenu.classList.add('hidden')));
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+
+  </script>
+
+</body>
+</html>
